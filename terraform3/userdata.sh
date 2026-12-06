@@ -1,5 +1,5 @@
 #!/bin/bash
-apt-get update -y
-apt-get install -y nginx
-echo "<h1>tf-server-public</h1>" > /var/www/html/index.html
-systemctl enable --now nginx
+curl -fsSL https://get.docker.com | sh
+id ssm-user &>/dev/null || useradd -m ssm-user
+usermod -aG docker ssm-user
+docker run -d -p 80:80 nginx
