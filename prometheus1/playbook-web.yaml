@@ -1,0 +1,36 @@
+- name: Set up web server
+  hosts: nodes
+  become: yes
+  vars:
+    site_title: Infratify Fleet
+    site_owner: Platform Team
+    web_port: 80
+  tasks:
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Start nginx service
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Write index.html
+      template:
+        src: index.html.j2
+        dest: /var/www/html/index.html
+
+    - name: Write nginx config
+      template:
+        src: nginx-site.conf.j2
+        dest: /etc/nginx/sites-available/default
+      notify: Restart nginx
+
+  handlers:
+    - name: Restart nginx
+      service:
+        name: nginx
+        state: restarted
