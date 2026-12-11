@@ -1,0 +1,27 @@
+- name: Bring up monitoring stack
+  hosts: node1
+  become: true
+  vars:
+    docker_users: [ubuntu]
+  roles:
+    - geerlingguy.docker
+  tasks:
+    - name: Create stack folder
+      file:
+        path: /opt/monitoring
+        state: directory
+
+    - name: Copy prometheus.yaml
+      copy:
+        src: prometheus.yaml
+        dest: /opt/monitoring/prometheus.yaml
+
+    - name: Copy compose.yaml
+      copy:
+        src: compose.yaml
+        dest: /opt/monitoring/compose.yaml
+
+    - name: Start containers
+      command: docker compose up -d
+      args:
+        chdir: /opt/monitoring
